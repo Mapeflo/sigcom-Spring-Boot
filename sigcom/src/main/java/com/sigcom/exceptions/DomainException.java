@@ -1,7 +1,17 @@
 package main.java.com.sigcom.exceptions;
 
-public class DomainException extends RuntimeException {
-  public DomainException(String message) {
-    super(message);
-  }
+
+public abstract class DomainException extends RuntimeException {
+
+    protected DomainException(final String mensaje) {
+        super(mensaje);
+    }
+
+    protected DomainException(final String mensaje, final Throwable causa) {
+        super(mensaje, causa);
+    }
+
+
+
+
 }
