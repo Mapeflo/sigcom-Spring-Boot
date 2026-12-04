@@ -1,0 +1,377 @@
+{
+  "info": {
+    "name": "SIGCOM API",
+    "description": "Colección de endpoints y pruebas de error de SIGCOM (Módulos Menores/Acudientes y Salud/Comedor)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "ninoId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Menores y Acudientes (Mary)",
+      "item": [
+        {
+          "name": "Crear niño",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Pérez\",\n  \"documentoIdentidad\": \"1047999888\",\n  \"fechaNacimiento\": \"2022-03-15\",\n  \"direccion\": \"Cra 1 #2-3\",\n  \"telefonoContacto\": \"3001234567\",\n  \"informacionMedica\": \"Alergia al maní, RH O+\",\n  \"observaciones\": \"Grupo pre-jardín\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar niños",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener niño por id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos/{{ninoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos",
+                "{{ninoId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Pendiente controlador Mary] Crear acudiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Luis Pérez\",\n  \"documentoIdentidad\": \"9876543210\",\n  \"telefono\": \"3009876543\",\n  \"correo\": \"luis.perez@correo.com\",\n  \"parentesco\": \"Padre\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/acudientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "acudientes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Pendiente controlador Mary] Registrar persona autorizada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Marta Gómez\",\n  \"documentoIdentidad\": \"456789123\",\n  \"telefono\": \"3015554433\",\n  \"parentesco\": \"Abuela\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos/{{ninoId}}/personas-autorizadas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos",
+                "{{ninoId}}",
+                "personas-autorizadas"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Salud y Comedor (Gerónimo - ajustar rutas al integrar)",
+      "item": [
+        {
+          "name": "[Por confirmar] Crear ingrediente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Maní\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ingredientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ingredientes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Por confirmar] Crear menú",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/menus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Por confirmar] Listar menús",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/menus",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "menus"
+              ]
+            }
+          }
+        },
+        {
+          "name": "[Por confirmar] Validar menú vs alergias de niño",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/menus/1/validar-alergias?ninoId={{ninoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "menus",
+                "1",
+                "validar-alergias"
+              ],
+              "query": [
+                {
+                  "key": "ninoId",
+                  "value": "{{ninoId}}"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Pruebas de errores transversales",
+      "item": [
+        {
+          "name": "400 - Campos obligatorios vacíos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "const body = pm.response.json();",
+                  "pm.test('Contrato de error válido', () => {",
+                  "  pm.expect(body.codigo).to.eql('VALIDACION_FALLIDA');",
+                  "  pm.expect(body.errores).to.be.an('array').that.is.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"\",\n  \"documentoIdentidad\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "400 - ID no numérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('Código PARAMETRO_INVALIDO', () => pm.expect(pm.response.json().codigo).to.eql('PARAMETRO_INVALIDO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos/abc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos",
+                "abc"
+              ]
+            }
+          }
+        },
+        {
+          "name": "404 - Niño inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('Código RECURSO_NO_ENCONTRADO', () => pm.expect(pm.response.json().codigo).to.eql('RECURSO_NO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos/99999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos",
+                "99999"
+              ]
+            }
+          }
+        },
+        {
+          "name": "409 - Documento duplicado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('Código CONFLICTO_DATOS', () => pm.expect(pm.response.json().codigo).to.eql('CONFLICTO_DATOS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreCompleto\": \"Ana Pérez\",\n  \"documentoIdentidad\": \"1047999888\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/ninos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "ninos"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
