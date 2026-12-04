@@ -1,4 +1,10 @@
-package main.java.com.sigcom.dto;
+package com.sigcom.dto;
 
-public class IngredienteRequest {
+import lombok.Data;
+
+@Data
+public class IngredienteResponse {
+    private Long id;
+    private String nombre;
+    private boolean alergenoComun;
 }
