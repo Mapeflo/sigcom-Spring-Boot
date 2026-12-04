@@ -1,4 +1,4 @@
-package main.java.com.sigcom.exceptions;
+package com.sigcom.exceptions;
 
 public class RiesgoAlergiaExcepcion extends RuntimeException {
   public RiesgoAlergiaExcepcion(String message) {

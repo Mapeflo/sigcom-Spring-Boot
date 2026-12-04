@@ -1,6 +1,6 @@
-package main.java.com.sigcom.enums;
+package com.sigcom.enums;
 
-public enum EstadoDeSalud {
+public enum NivelRiesgo {
     SANO,
     RIESGO_AL_ALERGIA
 }

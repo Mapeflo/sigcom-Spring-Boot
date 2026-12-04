@@ -1,4 +1,7 @@
-package main.java.com.sigcom.enums;
+package com.sigcom.enums;
 
 public enum TipoComida {
+    DESAYUNO,
+    ALMUERZO,
+    MERIENDA
 }
