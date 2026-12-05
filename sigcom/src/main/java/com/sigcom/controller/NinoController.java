@@ -2,6 +2,7 @@ package com.sigcom.controller;
 
 import com.sigcom.dto.NinoRequest;
 import com.sigcom.dto.NinoResponse;
+import com.sigcom.exception.RecursoNoEncontradoException;
 import com.sigcom.model.Nino;
 import com.sigcom.service.NinoService;
 import jakarta.validation.Valid;
@@ -46,7 +47,7 @@ public class NinoController {
     public ResponseEntity<NinoResponse> buscarPorId(@PathVariable Long id) {
         return ninoService.buscarPorId(id)
                 .map(nino -> ResponseEntity.ok(toResponse(nino)))
-                .orElse(ResponseEntity.notFound().build());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Niño", id));
     }
 
     private NinoResponse toResponse(Nino nino) {

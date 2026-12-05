@@ -3,6 +3,7 @@ package com.sigcom.controller;
 import com.sigcom.dto.MenuRequest;
 import com.sigcom.dto.MenuResponse;
 import com.sigcom.service.SaludComedorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class MenuController {
     private final SaludComedorService saludComedorService;
 
     @PostMapping
-    public ResponseEntity<MenuResponse> crear(@RequestBody MenuRequest request) {
+    public ResponseEntity<MenuResponse> crear(@Valid @RequestBody MenuRequest request) {
         return new ResponseEntity<>(saludComedorService.crearMenu(request), HttpStatus.CREATED);
     }
 
@@ -33,7 +34,7 @@ public class MenuController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MenuResponse> actualizar(@PathVariable Long id, @RequestBody MenuRequest request) {
+    public ResponseEntity<MenuResponse> actualizar(@PathVariable Long id, @Valid @RequestBody MenuRequest request) {
         return ResponseEntity.ok(saludComedorService.actualizarMenu(id, request));
     }
 

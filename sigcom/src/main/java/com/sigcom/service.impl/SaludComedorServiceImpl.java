@@ -3,9 +3,13 @@ package com.sigcom.service.impl;
 import com.sigcom.Calculadores.CalculadorCosto;
 import com.sigcom.Validadores.ValidadorAlergia;
 import com.sigcom.dto.*;
+import com.sigcom.exception.RecursoDuplicadoException;
+import com.sigcom.exception.RecursoNoEncontradoException;
+import com.sigcom.exception.ReglaNegocioException;
 import com.sigcom.model.*;
 import com.sigcom.repository.*;
 import com.sigcom.service.SaludComedorService;
+import com.sigcom.validation.ValidationUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -31,8 +36,9 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Override
     @Transactional
     public IngredienteResponse crearIngrediente(IngredienteRequest request) {
+        String nombre = validarNombreIngredienteUnico(request.getNombre(), null);
         Ingrediente ingrediente = new Ingrediente();
-        ingrediente.setNombre(request.getNombre());
+        ingrediente.setNombre(nombre);
         ingrediente.setAlergenoComun(request.isAlergenoComun());
         return mapToIngredienteResponse(ingredienteRepository.save(ingrediente));
     }
@@ -40,7 +46,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Override
     public IngredienteResponse obtenerIngredientePorId(Long id) {
         Ingrediente ingrediente = ingredienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ingrediente no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ingrediente", id));
         return mapToIngredienteResponse(ingrediente);
     }
 
@@ -55,17 +61,28 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public IngredienteResponse actualizarIngrediente(Long id, IngredienteRequest request) {
         Ingrediente ingrediente = ingredienteRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Ingrediente no encontrado con ID: " + id));
-        ingrediente.setNombre(request.getNombre());
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ingrediente", id));
+        String nombre = validarNombreIngredienteUnico(request.getNombre(), id);
+        ingrediente.setNombre(nombre);
         ingrediente.setAlergenoComun(request.isAlergenoComun());
         return mapToIngredienteResponse(ingredienteRepository.save(ingrediente));
+    }
+
+    private String validarNombreIngredienteUnico(String nombreRaw, Long idActual) {
+        String nombre = ValidationUtils.normalizarTexto(nombreRaw);
+        ingredienteRepository.findByNombreIgnoreCase(nombre)
+                .filter(existente -> !Objects.equals(existente.getId(), idActual))
+                .ifPresent(existente -> {
+                    throw new RecursoDuplicadoException("Ya existe un ingrediente con el nombre: " + nombre);
+                });
+        return nombre;
     }
 
     @Override
     @Transactional
     public void eliminarIngrediente(Long id) {
         if (!ingredienteRepository.existsById(id)) {
-            throw new RuntimeException("Ingrediente no encontrado con ID: " + id);
+            throw new RecursoNoEncontradoException("Ingrediente", id);
         }
         ingredienteRepository.deleteById(id);
     }
@@ -90,7 +107,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Override
     public MenuResponse obtenerMenuPorId(Long id) {
         Menu menu = menuRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Menú no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Menú", id));
         return mapToMenuResponse(menu);
     }
 
@@ -105,7 +122,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public MenuResponse actualizarMenu(Long id, MenuRequest request) {
         Menu menu = menuRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Menú no encontrado con ID: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Menú", id));
 
         menu.setNombre(request.getNombre());
         menu.setDescripcion(request.getDescripcion());
@@ -124,7 +141,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public void eliminarMenu(Long id) {
         if (!menuRepository.existsById(id)) {
-            throw new RuntimeException("Menú no encontrado con ID: " + id);
+            throw new RecursoNoEncontradoException("Menú", id);
         }
         menuRepository.deleteById(id);
     }
@@ -132,7 +149,8 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Override
     public List<MenuResponse> consultarMenusSegurosParaNino(Long ninoId) {
         FichaSalud ficha = fichaSaludRepository.findByNinoId(ninoId)
-                .orElseThrow(() -> new RuntimeException("Ficha de salud no encontrada para el niño ID: " + ninoId));
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "Ficha de salud no encontrada para el niño con id: " + ninoId));
 
         return menuRepository.findAll().stream()
                 .filter(menu -> validadorAlergia.obtenerAlergenosPresentes(ficha, menu).isEmpty())
@@ -144,7 +162,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public FichaSaludResponse guardarOActualizarFichaSalud(FichaSaludRequest request) {
         Nino nino = ninoRepository.findById(request.getNinoId())
-                .orElseThrow(() -> new RuntimeException("Niño no encontrado con ID: " + request.getNinoId()));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Niño", request.getNinoId()));
 
         FichaSalud ficha = fichaSaludRepository.findByNinoId(nino.getId())
                 .orElse(new FichaSalud());
@@ -161,7 +179,8 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Override
     public FichaSaludResponse obtenerFichaPorNino(Long ninoId) {
         FichaSalud ficha = fichaSaludRepository.findByNinoId(ninoId)
-                .orElseThrow(() -> new RuntimeException("Ficha de salud no encontrada para el niño ID: " + ninoId));
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "Ficha de salud no encontrada para el niño con id: " + ninoId));
         return mapToFichaResponse(ficha);
     }
 
@@ -177,7 +196,7 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public void eliminarFichaSalud(Long id) {
         if (!fichaSaludRepository.existsById(id)) {
-            throw new RuntimeException("Ficha de salud no encontrada con ID: " + id);
+            throw new RecursoNoEncontradoException("Ficha de salud", id);
         }
         fichaSaludRepository.deleteById(id);
     }
@@ -186,9 +205,9 @@ public class SaludComedorServiceImpl implements SaludComedorService {
     @Transactional
     public ConsumoDiarioResponse registrarConsumo(ConsumoDiarioRequest request) {
         FichaSalud ficha = fichaSaludRepository.findById(request.getFichaSaludId())
-                .orElseThrow(() -> new RuntimeException("Ficha de salud no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Ficha de salud", request.getFichaSaludId()));
         Menu menu = menuRepository.findById(request.getMenuId())
-                .orElseThrow(() -> new RuntimeException("Menú no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Menú", request.getMenuId()));
 
         ConsumoDiario consumo = new ConsumoDiario();
         consumo.setFichaSalud(ficha);
@@ -204,6 +223,9 @@ public class SaludComedorServiceImpl implements SaludComedorService {
 
     @Override
     public List<ConsumoDiarioResponse> listarConsumosPorNino(Long ninoId) {
+        if (!ninoRepository.existsById(ninoId)) {
+            throw new RecursoNoEncontradoException("Niño", ninoId);
+        }
         return consumoDiarioRepository.findAll().stream()
                 .filter(c -> c.getFichaSalud().getNino().getId().equals(ninoId))
                 .map(this::mapToConsumoResponse)
@@ -212,8 +234,17 @@ public class SaludComedorServiceImpl implements SaludComedorService {
 
     @Override
     public FacturacionMensualResponse calcularFacturacionMensual(Long ninoId, int mes, int anio, BigDecimal costoFijoMensual) {
+        if (mes < 1 || mes > 12) {
+            throw new ReglaNegocioException("El mes debe estar entre 1 y 12.");
+        }
+        if (anio < 2000 || anio > 2100) {
+            throw new ReglaNegocioException("El año indicado no es válido.");
+        }
+        if (costoFijoMensual == null || costoFijoMensual.compareTo(BigDecimal.ZERO) < 0) {
+            throw new ReglaNegocioException("El costo fijo mensual no puede ser negativo.");
+        }
         Nino nino = ninoRepository.findById(ninoId)
-                .orElseThrow(() -> new RuntimeException("Niño no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Niño", ninoId));
 
         YearMonth yearMonth = YearMonth.of(anio, mes);
         LocalDate inicio = yearMonth.atDay(1);

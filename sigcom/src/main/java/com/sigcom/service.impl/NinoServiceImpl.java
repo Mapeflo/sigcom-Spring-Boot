@@ -1,5 +1,6 @@
 package com.sigcom.service.impl;
 
+import com.sigcom.exception.RecursoNoEncontradoException;
 import com.sigcom.model.Nino;
 import com.sigcom.repository.NinoRepository;
 import com.sigcom.service.NinoService;
@@ -44,11 +45,14 @@ public class NinoServiceImpl implements NinoService {
                     ninoExistente.setObservaciones(nino.getObservaciones());
                     return ninoRepository.save(ninoExistente);
                 })
-                .orElseThrow(() -> new RuntimeException("Niño no encontrado con id: " + id));
+                .orElseThrow(() -> new RecursoNoEncontradoException("Niño", id));
     }
 
     @Override
     public void eliminar(Long id) {
+        if (!ninoRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("Niño", id);
+        }
         ninoRepository.deleteById(id);
     }
 }
