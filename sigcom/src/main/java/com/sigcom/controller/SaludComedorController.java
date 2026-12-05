@@ -2,6 +2,7 @@ package com.sigcom.controller;
 
 import com.sigcom.dto.*;
 import com.sigcom.service.SaludComedorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class SaludComedorController {
     private final SaludComedorService saludComedorService;
 
     @PostMapping("/fichas-salud")
-    public ResponseEntity<FichaSaludResponse> guardarFichaSalud(@RequestBody FichaSaludRequest request) {
+    public ResponseEntity<FichaSaludResponse> guardarFichaSalud(@Valid @RequestBody FichaSaludRequest request) {
         return new ResponseEntity<>(saludComedorService.guardarOActualizarFichaSalud(request), HttpStatus.CREATED);
     }
 
@@ -39,7 +40,7 @@ public class SaludComedorController {
     }
 
     @PostMapping("/consumos")
-    public ResponseEntity<ConsumoDiarioResponse> registrarConsumo(@RequestBody ConsumoDiarioRequest request) {
+    public ResponseEntity<ConsumoDiarioResponse> registrarConsumo(@Valid @RequestBody ConsumoDiarioRequest request) {
         return new ResponseEntity<>(saludComedorService.registrarConsumo(request), HttpStatus.CREATED);
     }
 

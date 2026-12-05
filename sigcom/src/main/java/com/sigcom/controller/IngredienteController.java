@@ -3,6 +3,7 @@ package com.sigcom.controller;
 import com.sigcom.dto.IngredienteRequest;
 import com.sigcom.dto.IngredienteResponse;
 import com.sigcom.service.SaludComedorService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class IngredienteController {
     private final SaludComedorService saludComedorService;
 
     @PostMapping
-    public ResponseEntity<IngredienteResponse> crear(@RequestBody IngredienteRequest request) {
+    public ResponseEntity<IngredienteResponse> crear(@Valid @RequestBody IngredienteRequest request) {
         return new ResponseEntity<>(saludComedorService.crearIngrediente(request), HttpStatus.CREATED);
     }
 
@@ -33,7 +34,7 @@ public class IngredienteController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<IngredienteResponse> actualizar(@PathVariable Long id, @RequestBody IngredienteRequest request) {
+    public ResponseEntity<IngredienteResponse> actualizar(@PathVariable Long id, @Valid @RequestBody IngredienteRequest request) {
         return ResponseEntity.ok(saludComedorService.actualizarIngrediente(id, request));
     }
 
